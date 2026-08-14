@@ -71,6 +71,11 @@ $administrationMenu = [
 'permission' => 'offices.view',
 ],
 [
+'label' => 'Geographic Management',
+'route' => 'admin.geography.index',
+'permission' => 'geography.view',
+],
+[
 'label' => 'Audit Logs',
 'route' => null,
 'permission' => 'audit.view',

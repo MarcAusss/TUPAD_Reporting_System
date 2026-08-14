@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\DashboardController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Admin\OfficeController;
+use App\Http\Controllers\Admin\GeographyController;
 
 Route::redirect('/', '/dashboard');
 
@@ -139,5 +140,95 @@ Route::middleware([
             )
                 ->middleware('permission:offices.manage')
                 ->name('offices.destroy');
+            Route::get(
+                '/geography',
+                [GeographyController::class, 'index']
+            )
+                ->middleware('permission:geography.view')
+                ->name('geography.index');
+
+            Route::post(
+                '/geography/provinces',
+                [GeographyController::class, 'storeProvince']
+            )
+                ->middleware('permission:geography.manage')
+                ->name('geography.provinces.store');
+
+            Route::put(
+                '/geography/provinces/{province}',
+                [GeographyController::class, 'updateProvince']
+            )
+                ->middleware('permission:geography.manage')
+                ->name('geography.provinces.update');
+
+            Route::delete(
+                '/geography/provinces/{province}',
+                [GeographyController::class, 'destroyProvince']
+            )
+                ->middleware('permission:geography.manage')
+                ->name('geography.provinces.destroy');
+
+            Route::post(
+                '/geography/districts',
+                [GeographyController::class, 'storeDistrict']
+            )
+                ->middleware('permission:geography.manage')
+                ->name('geography.districts.store');
+
+            Route::put(
+                '/geography/districts/{district}',
+                [GeographyController::class, 'updateDistrict']
+            )
+                ->middleware('permission:geography.manage')
+                ->name('geography.districts.update');
+
+            Route::delete(
+                '/geography/districts/{district}',
+                [GeographyController::class, 'destroyDistrict']
+            )
+                ->middleware('permission:geography.manage')
+                ->name('geography.districts.destroy');
+
+            Route::post(
+                '/geography/lgus',
+                [GeographyController::class, 'storeLgu']
+            )
+                ->middleware('permission:geography.manage')
+                ->name('geography.lgus.store');
+
+            Route::put(
+                '/geography/lgus/{lgu}',
+                [GeographyController::class, 'updateLgu']
+            )
+                ->middleware('permission:geography.manage')
+                ->name('geography.lgus.update');
+
+            Route::delete(
+                '/geography/lgus/{lgu}',
+                [GeographyController::class, 'destroyLgu']
+            )
+                ->middleware('permission:geography.manage')
+                ->name('geography.lgus.destroy');
+
+            Route::post(
+                '/geography/blgus',
+                [GeographyController::class, 'storeBlgu']
+            )
+                ->middleware('permission:geography.manage')
+                ->name('geography.blgus.store');
+
+            Route::put(
+                '/geography/blgus/{blgu}',
+                [GeographyController::class, 'updateBlgu']
+            )
+                ->middleware('permission:geography.manage')
+                ->name('geography.blgus.update');
+
+            Route::delete(
+                '/geography/blgus/{blgu}',
+                [GeographyController::class, 'destroyBlgu']
+            )
+                ->middleware('permission:geography.manage')
+                ->name('geography.blgus.destroy');
         });
 });
