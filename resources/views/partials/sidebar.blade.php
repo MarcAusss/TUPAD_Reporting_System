@@ -66,6 +66,11 @@ $administrationMenu = [
 'permission' => 'users.view',
 ],
 [
+'label' => 'Office Management',
+'route' => 'admin.offices.index',
+'permission' => 'offices.view',
+],
+[
 'label' => 'Audit Logs',
 'route' => null,
 'permission' => 'audit.view',

@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\DashboardController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Admin\OfficeController;
 
 Route::redirect('/', '/dashboard');
 
@@ -82,5 +83,61 @@ Route::middleware([
             )
                 ->middleware('permission:users.delete')
                 ->name('users.destroy');
+
+            Route::get(
+                '/offices',
+                [OfficeController::class, 'index']
+            )
+                ->middleware('permission:offices.view')
+                ->name('offices.index');
+
+            Route::get(
+                '/offices/create',
+                [OfficeController::class, 'create']
+            )
+                ->middleware('permission:offices.manage')
+                ->name('offices.create');
+
+            Route::post(
+                '/offices',
+                [OfficeController::class, 'store']
+            )
+                ->middleware('permission:offices.manage')
+                ->name('offices.store');
+
+            Route::get(
+                '/offices/{office}/edit',
+                [OfficeController::class, 'edit']
+            )
+                ->middleware('permission:offices.manage')
+                ->name('offices.edit');
+
+            Route::put(
+                '/offices/{office}',
+                [OfficeController::class, 'update']
+            )
+                ->middleware('permission:offices.manage')
+                ->name('offices.update');
+
+            Route::patch(
+                '/offices/{office}/activate',
+                [OfficeController::class, 'activate']
+            )
+                ->middleware('permission:offices.manage')
+                ->name('offices.activate');
+
+            Route::patch(
+                '/offices/{office}/deactivate',
+                [OfficeController::class, 'deactivate']
+            )
+                ->middleware('permission:offices.manage')
+                ->name('offices.deactivate');
+
+            Route::delete(
+                '/offices/{office}',
+                [OfficeController::class, 'destroy']
+            )
+                ->middleware('permission:offices.manage')
+                ->name('offices.destroy');
         });
 });
