@@ -5,7 +5,14 @@ use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/dashboard');
 
-Route::middleware('auth')->group(function () {
-    Route::get('/dashboard', [DashboardController::class, 'index'])
+Route::middleware([
+    'auth',
+    'active',
+])->group(function () {
+    Route::get(
+        '/dashboard',
+        [DashboardController::class, 'index']
+    )
+        ->middleware('permission:dashboard.view')
         ->name('dashboard');
 });

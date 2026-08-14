@@ -16,6 +16,8 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        /* <------------------------------------------- Authentication events ------------------------------/> */
+
         Event::listen(
             Login::class,
             UpdateLastLogin::class
