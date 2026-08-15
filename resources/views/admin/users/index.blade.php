@@ -27,11 +27,7 @@
     </div>
 
 
-    @if (session('success'))
-    <div class="mb-5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
-        {{ session('success') }}
-    </div>
-    @endif
+    <x-flash-messages />
 
 
     {{-- <------------------------------------------- Filters ------------------------------/> --}}
@@ -235,13 +231,10 @@
                         <td
                             colspan="7"
                             class="px-6 py-16 text-center">
-                            <p class="text-sm font-medium text-slate-700">
-                                No user accounts found.
-                            </p>
-
-                            <p class="mt-1 text-sm text-slate-400">
-                                Adjust the filters or create an account.
-                            </p>
+                            <x-empty-state
+                                title="No user accounts found."
+                                description="Adjust the filters or create a user account." />
+                            
                         </td>
                     </tr>
                     @endforelse

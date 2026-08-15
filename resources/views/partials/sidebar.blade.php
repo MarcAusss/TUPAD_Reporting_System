@@ -1,349 +1,775 @@
 @php
-$user = auth()->user();
+    /* <------------------------------------------- Authenticated user ------------------------------/> */
 
-$mainMenu = [
-[
-'label' => 'Dashboard',
-'route' => 'dashboard',
-'permission' => 'dashboard.view',
-],
-[
-'label' => 'ADL Management',
-'route' => null,
-'permission' => 'adls.view',
-],
-[
-'label' => 'ADL Allocations',
-'route' => null,
-'permission' => 'allocations.view',
-],
-[
-'label' => 'Projects',
-'route' => null,
-'permission' => 'projects.view',
-],
-[
-'label' => 'Evaluation',
-'route' => null,
-'permission' => 'evaluations.view',
-],
-[
-'label' => 'Approval',
-'route' => null,
-'permission' => 'approvals.view',
-],
-[
-'label' => 'Implementation',
-'route' => null,
-'permission' => 'implementation.view',
-],
-[
-'label' => 'Post-Documentation',
-'route' => null,
-'permission' => 'post-documents.view',
-],
-[
-'label' => 'Payments',
-'route' => null,
-'permission' => 'disbursements.view',
-],
-[
-'label' => 'Release of Assistance',
-'route' => null,
-'permission' => 'payouts.view',
-],
-[
-'label' => 'Reports',
-'route' => null,
-'permission' => 'reports.view',
-],
-];
+    $user = auth()->user();
 
-$administrationMenu = [
-[
-'label' => 'User Management',
-'route' => 'admin.users.index',
-'permission' => 'users.view',
-],
-[
-'label' => 'Office Management',
-'route' => 'admin.offices.index',
-'permission' => 'offices.view',
-],
-[
-'label' => 'Geographic Management',
-'route' => 'admin.geography.index',
-'permission' => 'geography.view',
-],
-[
-'label' => 'Audit Logs',
-'route' => null,
-'permission' => 'audit.view',
-],
-[
-'label' => 'Settings',
-'route' => null,
-'permission' => 'settings.view',
-],
-];
 
-$visibleMainMenu = array_filter(
-$mainMenu,
-fn ($item) => $user?->hasPermission(
-$item['permission']
-)
-);
+    /* <------------------------------------------- Main navigation ------------------------------/> */
 
-$visibleAdministrationMenu = array_filter(
-$administrationMenu,
-fn ($item) => $user?->hasPermission(
-$item['permission']
-)
-);
+    $mainMenu = [
+        [
+            'label' => 'Dashboard',
+            'route' => 'dashboard',
+            'permission' => 'dashboard.view',
+            'icon' => 'dashboard',
+        ],
+    ];
+
+
+    /* <------------------------------------------- Administration navigation ------------------------------/> */
+
+    $administrationMenu = [
+        [
+            'label' => 'User Management',
+            'route' => 'admin.users.index',
+            'permission' => 'users.view',
+            'icon' => 'users',
+        ],
+        [
+            'label' => 'Office Management',
+            'route' => 'admin.offices.index',
+            'permission' => 'offices.view',
+            'icon' => 'office',
+        ],
+        [
+            'label' => 'Geographic Management',
+            'route' => 'admin.geography.index',
+            'permission' => 'geography.view',
+            'icon' => 'geography',
+        ],
+    ];
+
+
+    /* <------------------------------------------- Filter visible main navigation ------------------------------/> */
+
+    $visibleMainMenu = collect($mainMenu)
+        ->filter(
+            fn (array $item) =>
+                $user?->hasPermission($item['permission'])
+        )
+        ->values();
+
+
+    /* <------------------------------------------- Filter visible administration navigation ------------------------------/> */
+
+    $visibleAdministrationMenu = collect($administrationMenu)
+        ->filter(
+            fn (array $item) =>
+                $user?->hasPermission($item['permission'])
+        )
+        ->values();
+
+
+    /* <------------------------------------------- Route active helper ------------------------------/> */
+
+    $isRouteActive = function (string $route): bool {
+        if ($route === 'dashboard') {
+            return request()->routeIs('dashboard');
+        }
+
+        return request()->routeIs(
+            str_replace(
+                '.index',
+                '.*',
+                $route
+            )
+        );
+    };
 @endphp
 
 
 {{-- <------------------------------------------- Desktop sidebar ------------------------------/> --}}
 
 <aside
-    class="fixed inset-y-0 left-0 z-40 hidden border-r border-slate-200 bg-white lg:block"
-    :class="sidebarCollapsed ? 'w-[88px]' : 'w-[252px]'">
-    <div class="flex h-full flex-col">
+    class="fixed inset-y-0 left-0 z-40 hidden border-r border-slate-200 bg-white transition-all duration-300 lg:flex lg:flex-col"
+    :class="sidebarCollapsed ? 'w-[84px]' : 'w-[260px]'"
+>
+    {{-- <------------------------------------------- Desktop sidebar header ------------------------------/> --}}
 
-        {{-- <------------------------------------------- Brand ------------------------------/> --}}
+    <div
+        class="flex h-[72px] shrink-0 items-center border-b border-slate-100 px-5"
+        :class="sidebarCollapsed ? 'justify-center px-3' : 'justify-between'"
+    >
+        <a
+            href="{{ route('dashboard') }}"
+            class="flex min-w-0 items-center gap-3"
+        >
+            {{-- <------------------------------------------- System mark ------------------------------/> --}}
 
-        <div
-            class="flex h-[74px] items-center border-b border-slate-100 px-5"
-            :class="sidebarCollapsed ? 'justify-center' : 'justify-between'">
-            <div
-                class="flex items-center gap-3 overflow-hidden"
-                x-show="!sidebarCollapsed">
-                <div
-                    class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-government-700 font-semibold text-white">
-                    T
-                </div>
-
-                <div class="min-w-0">
-                    <p class="truncate text-sm font-semibold text-slate-900">
-                        TUPAD
-                    </p>
-
-                    <p class="truncate text-[11px] text-slate-400">
-                        Reporting System
-                    </p>
-                </div>
+            <div class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-government-700 text-sm font-bold text-white">
+                T
             </div>
 
-            <button
-                type="button"
-                class="flex size-9 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"
-                @click="sidebarCollapsed = !sidebarCollapsed"
-                aria-label="Toggle sidebar">
-                <svg
-                    class="size-5"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                    stroke-width="1.8">
-                    <rect
-                        x="3"
-                        y="5"
-                        width="18"
-                        height="14"
-                        rx="2" />
 
-                    <path d="M9 5v14" />
-                </svg>
-            </button>
-        </div>
+            {{-- <------------------------------------------- System title ------------------------------/> --}}
+
+            <div
+                class="min-w-0"
+                x-show="!sidebarCollapsed"
+                x-cloak
+            >
+                <p class="truncate text-sm font-semibold tracking-[-0.01em] text-slate-900">
+                    TUPAD Reporting
+                </p>
+
+                <p class="mt-0.5 truncate text-[11px] text-slate-400">
+                    Project Monitoring System
+                </p>
+            </div>
+        </a>
 
 
-        {{-- <------------------------------------------- Navigation ------------------------------/> --}}
+        {{-- <------------------------------------------- Collapse desktop sidebar button ------------------------------/> --}}
 
-        <nav class="flex-1 overflow-y-auto px-4 py-6">
+        <button
+            type="button"
+            x-show="!sidebarCollapsed"
+            x-cloak
+            x-on:click="sidebarCollapsed = true"
+            class="flex size-8 shrink-0 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-50 hover:text-slate-700"
+            aria-label="Collapse sidebar"
+        >
+            <svg
+                class="size-4"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                stroke-width="1.8"
+            >
+                <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M15 18l-6-6 6-6"
+                />
+            </svg>
+        </button>
 
-            @if (count($visibleMainMenu) > 0)
+
+        {{-- <------------------------------------------- Expand desktop sidebar button ------------------------------/> --}}
+
+        <button
+            type="button"
+            x-show="sidebarCollapsed"
+            x-cloak
+            x-on:click="sidebarCollapsed = false"
+            class="absolute -right-3 top-[84px] flex size-7 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-400 shadow-sm transition hover:text-slate-700"
+            aria-label="Expand sidebar"
+        >
+            <svg
+                class="size-3.5"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                stroke-width="2"
+            >
+                <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M9 18l6-6-6-6"
+                />
+            </svg>
+        </button>
+    </div>
+
+
+    {{-- <------------------------------------------- Desktop sidebar navigation ------------------------------/> --}}
+
+    <nav class="flex-1 overflow-y-auto px-3 py-5">
+
+        {{-- <------------------------------------------- Main menu label ------------------------------/> --}}
+
+        @if ($visibleMainMenu->isNotEmpty())
             <p
-                class="mb-3 px-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-400"
-                x-show="!sidebarCollapsed">
+                class="mb-2 px-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-400"
+                x-show="!sidebarCollapsed"
+                x-cloak
+            >
                 Menu
             </p>
 
+
+            {{-- <------------------------------------------- Main navigation items ------------------------------/> --}}
+
             <div class="space-y-1">
-                @foreach ($visibleAdministrationMenu as $item)
-                @php
-                $url = $item['route']
-                ? route($item['route'])
-                : '#';
+                @foreach ($visibleMainMenu as $item)
+                    @php
+                        $active = $isRouteActive(
+                            $item['route']
+                        );
+                    @endphp
 
-                $active = $item['route']
-                && request()->routeIs(
-                $item['route'],
-                str_replace('.index', '.*', $item['route'])
-                );
-                @endphp
+                    <a
+                        href="{{ route($item['route']) }}"
+                        class="tupad-nav-item {{ $active ? 'tupad-nav-item-active' : '' }}"
+                        :class="sidebarCollapsed ? 'justify-center px-0' : ''"
+                        title="{{ $item['label'] }}"
+                    >
+                        {{-- <------------------------------------------- Dashboard icon ------------------------------/> --}}
 
-                <a
-                    href="{{ $url }}"
-                    class="tupad-nav-item {{ $active ? 'tupad-nav-item-active' : '' }}"
-                    :class="sidebarCollapsed ? 'justify-center px-0' : ''">
-                    <svg
-                        class="size-5 shrink-0"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                        stroke-width="1.8">
-                        <circle cx="12" cy="12" r="3" />
+                        @if ($item['icon'] === 'dashboard')
+                            <svg
+                                class="size-5 shrink-0"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke="currentColor"
+                                stroke-width="1.8"
+                                aria-hidden="true"
+                            >
+                                <rect
+                                    x="3"
+                                    y="3"
+                                    width="7"
+                                    height="7"
+                                    rx="1.5"
+                                />
 
-                        <path
-                            d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-2.12 2.12-.06-.06a1.7 1.7 0 0 0-1.88-.34 1.7 1.7 0 0 0-1.03 1.56V20.3h-3v-.08a1.7 1.7 0 0 0-1.03-1.56 1.7 1.7 0 0 0-1.88.34l-.06.06-2.12-2.12.06-.06A1.7 1.7 0 0 0 7 15a1.7 1.7 0 0 0-1.56-1.03H5.3v-3h.14A1.7 1.7 0 0 0 7 9.94a1.7 1.7 0 0 0-.34-1.88L6.6 8l2.12-2.12.06.06A1.7 1.7 0 0 0 10.66 6a1.7 1.7 0 0 0 1.03-1.56V4.3h3v.14A1.7 1.7 0 0 0 15.72 6a1.7 1.7 0 0 0 1.88-.34l.06-.06 2.12 2.12-.06.06a1.7 1.7 0 0 0-.34 1.88 1.7 1.7 0 0 0 1.56 1.03h.14v3h-.14A1.7 1.7 0 0 0 19.4 15Z" />
-                    </svg>
+                                <rect
+                                    x="14"
+                                    y="3"
+                                    width="7"
+                                    height="7"
+                                    rx="1.5"
+                                />
 
-                    <span x-show="!sidebarCollapsed">
-                        {{ $item['label'] }}
-                    </span>
-                </a>
+                                <rect
+                                    x="3"
+                                    y="14"
+                                    width="7"
+                                    height="7"
+                                    rx="1.5"
+                                />
+
+                                <rect
+                                    x="14"
+                                    y="14"
+                                    width="7"
+                                    height="7"
+                                    rx="1.5"
+                                />
+                            </svg>
+                        @endif
+
+
+                        {{-- <------------------------------------------- Main item label ------------------------------/> --}}
+
+                        <span
+                            x-show="!sidebarCollapsed"
+                            x-cloak
+                            class="truncate"
+                        >
+                            {{ $item['label'] }}
+                        </span>
+                    </a>
                 @endforeach
             </div>
-            @endif
+        @endif
 
 
-            {{-- <------------------------------------------- Administration ------------------------------/> --}}
+        {{-- <------------------------------------------- Administration menu ------------------------------/> --}}
 
-            @if (count($visibleAdministrationMenu) > 0)
-            <p
-                class="mb-3 mt-8 px-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-400"
-                x-show="!sidebarCollapsed">
-                Administration
-            </p>
+        @if ($visibleAdministrationMenu->isNotEmpty())
+            <div class="mt-8">
+                <p
+                    class="mb-2 px-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-400"
+                    x-show="!sidebarCollapsed"
+                    x-cloak
+                >
+                    Administration
+                </p>
 
-            <div class="space-y-1">
-                <a
-                    href="#"
-                    class="tupad-nav-item">
+
+                {{-- <------------------------------------------- Administration navigation items ------------------------------/> --}}
+
+                <div class="space-y-1">
+                    @foreach ($visibleAdministrationMenu as $item)
+                        @php
+                            $active = $isRouteActive(
+                                $item['route']
+                            );
+                        @endphp
+
+                        <a
+                            href="{{ route($item['route']) }}"
+                            class="tupad-nav-item {{ $active ? 'tupad-nav-item-active' : '' }}"
+                            :class="sidebarCollapsed ? 'justify-center px-0' : ''"
+                            title="{{ $item['label'] }}"
+                        >
+                            {{-- <------------------------------------------- User Management icon ------------------------------/> --}}
+
+                            @if ($item['icon'] === 'users')
+                                <svg
+                                    class="size-5 shrink-0"
+                                    fill="none"
+                                    viewBox="0 0 24 24"
+                                    stroke="currentColor"
+                                    stroke-width="1.8"
+                                    aria-hidden="true"
+                                >
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2"
+                                    />
+
+                                    <circle
+                                        cx="9"
+                                        cy="7"
+                                        r="4"
+                                    />
+
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        d="M22 21v-2a4 4 0 00-3-3.87"
+                                    />
+
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        d="M16 3.13a4 4 0 010 7.75"
+                                    />
+                                </svg>
+                            @endif
+
+
+                            {{-- <------------------------------------------- Office Management icon ------------------------------/> --}}
+
+                            @if ($item['icon'] === 'office')
+                                <svg
+                                    class="size-5 shrink-0"
+                                    fill="none"
+                                    viewBox="0 0 24 24"
+                                    stroke="currentColor"
+                                    stroke-width="1.8"
+                                    aria-hidden="true"
+                                >
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        d="M4 21V5a2 2 0 012-2h8a2 2 0 012 2v16"
+                                    />
+
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        d="M16 9h2a2 2 0 012 2v10"
+                                    />
+
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        d="M8 7h4M8 11h4M8 15h4"
+                                    />
+
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        d="M2 21h20"
+                                    />
+                                </svg>
+                            @endif
+
+
+                            {{-- <------------------------------------------- Geographic Management icon ------------------------------/> --}}
+
+                            @if ($item['icon'] === 'geography')
+                                <svg
+                                    class="size-5 shrink-0"
+                                    fill="none"
+                                    viewBox="0 0 24 24"
+                                    stroke="currentColor"
+                                    stroke-width="1.8"
+                                    aria-hidden="true"
+                                >
+                                    <circle
+                                        cx="12"
+                                        cy="12"
+                                        r="9"
+                                    />
+
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        d="M3 12h18"
+                                    />
+
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        d="M12 3a15 15 0 010 18"
+                                    />
+
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        d="M12 3a15 15 0 000 18"
+                                    />
+                                </svg>
+                            @endif
+
+
+                            {{-- <------------------------------------------- Administration item label ------------------------------/> --}}
+
+                            <span
+                                x-show="!sidebarCollapsed"
+                                x-cloak
+                                class="truncate"
+                            >
+                                {{ $item['label'] }}
+                            </span>
+                        </a>
+                    @endforeach
+                </div>
             </div>
-            @endif
-        </nav>
+        @endif
+    </nav>
+
+
+    {{-- <------------------------------------------- Desktop sidebar footer ------------------------------/> --}}
+
+    <div class="shrink-0 border-t border-slate-100 p-3">
+        <div
+            class="flex items-center gap-3 rounded-xl px-3 py-3"
+            :class="sidebarCollapsed ? 'justify-center px-0' : ''"
+        >
+            {{-- <------------------------------------------- User avatar ------------------------------/> --}}
+
+            <div class="flex size-9 shrink-0 items-center justify-center rounded-full bg-government-100 text-xs font-semibold uppercase text-government-800">
+                {{ mb_substr(
+                    $user?->first_name
+                        ?: $user?->username
+                        ?: 'U',
+                    0,
+                    1
+                ) }}
+            </div>
+
+
+            {{-- <------------------------------------------- User identity ------------------------------/> --}}
+
+            <div
+                class="min-w-0 flex-1"
+                x-show="!sidebarCollapsed"
+                x-cloak
+            >
+                <p class="truncate text-sm font-medium text-slate-800">
+                    {{ $user?->full_name ?: $user?->username }}
+                </p>
+
+                <p class="mt-0.5 truncate text-xs text-slate-400">
+                    {{ $user?->role?->name ?? 'User' }}
+                </p>
+            </div>
+        </div>
     </div>
 </aside>
 
 
-{{-- <------------------------------------------- Mobile overlay ------------------------------/> --}}
+{{-- <------------------------------------------- Mobile sidebar backdrop ------------------------------/> --}}
 
 <div
+    x-show="mobileSidebarOpen"
     x-cloak
-    x-show="sidebarOpen"
     x-transition.opacity
-    class="fixed inset-0 z-40 bg-slate-950/30 lg:hidden"
-    @click="sidebarOpen = false"></div>
+    x-on:click="mobileSidebarOpen = false"
+    class="fixed inset-0 z-40 bg-slate-950/30 backdrop-blur-[1px] lg:hidden"
+></div>
 
 
 {{-- <------------------------------------------- Mobile sidebar ------------------------------/> --}}
 
 <aside
+    x-show="mobileSidebarOpen"
     x-cloak
-    x-show="sidebarOpen"
     x-transition:enter="transition ease-out duration-200"
     x-transition:enter-start="-translate-x-full"
     x-transition:enter-end="translate-x-0"
     x-transition:leave="transition ease-in duration-150"
     x-transition:leave-start="translate-x-0"
     x-transition:leave-end="-translate-x-full"
-    class="fixed inset-y-0 left-0 z-50 w-[285px] border-r border-slate-200 bg-white lg:hidden">
-    <div class="flex h-[74px] items-center justify-between border-b border-slate-100 px-5">
-        <div class="flex items-center gap-3">
-            <div class="flex size-10 items-center justify-center rounded-xl bg-government-700 font-semibold text-white">
+    class="fixed inset-y-0 left-0 z-50 flex w-[280px] flex-col border-r border-slate-200 bg-white shadow-xl lg:hidden"
+>
+    {{-- <------------------------------------------- Mobile sidebar header ------------------------------/> --}}
+
+    <div class="flex h-[72px] shrink-0 items-center justify-between border-b border-slate-100 px-5">
+        <a
+            href="{{ route('dashboard') }}"
+            class="flex min-w-0 items-center gap-3"
+            x-on:click="mobileSidebarOpen = false"
+        >
+            <div class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-government-700 text-sm font-bold text-white">
                 T
             </div>
 
-            <div>
-                <p class="text-sm font-semibold text-slate-900">
-                    TUPAD
+            <div class="min-w-0">
+                <p class="truncate text-sm font-semibold text-slate-900">
+                    TUPAD Reporting
                 </p>
 
-                <p class="text-[11px] text-slate-400">
-                    Reporting System
+                <p class="mt-0.5 truncate text-[11px] text-slate-400">
+                    Project Monitoring System
                 </p>
             </div>
-        </div>
+        </a>
+
+
+        {{-- <------------------------------------------- Close mobile sidebar ------------------------------/> --}}
 
         <button
             type="button"
-            class="flex size-9 items-center justify-center rounded-lg hover:bg-slate-100"
-            @click="sidebarOpen = false"
-            aria-label="Close sidebar">
+            x-on:click="mobileSidebarOpen = false"
+            class="flex size-9 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-50 hover:text-slate-700"
+            aria-label="Close sidebar"
+        >
             <svg
                 class="size-5"
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
-                stroke-width="1.8">
-                <path d="M6 6l12 12M18 6 6 18" />
+                stroke-width="1.8"
+            >
+                <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M6 18L18 6M6 6l12 12"
+                />
             </svg>
         </button>
     </div>
 
-    <nav class="overflow-y-auto p-4">
-        <div class="space-y-1">
-            @foreach ($visibleMainMenu as $item)
-            @php
-            $url = $item['route']
-            ? route($item['route'])
-            : '#';
 
-            $active = $item['route']
-            && request()->routeIs($item['route']);
-            @endphp
+    {{-- <------------------------------------------- Mobile navigation ------------------------------/> --}}
 
-            <a
-                href="{{ $url }}"
-                class="tupad-nav-item {{ $active ? 'tupad-nav-item-active' : '' }}">
-                {{ $item['label'] }}
-            </a>
-            @endforeach
-        </div>
+    <nav class="flex-1 overflow-y-auto px-3 py-5">
 
-        @if (count($visibleAdministrationMenu) > 0)
-        <p class="mb-2 mt-7 px-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-400">
-            Administration
-        </p>
+        {{-- <------------------------------------------- Mobile main menu ------------------------------/> --}}
 
-        <div class="space-y-1">
-            @foreach ($visibleAdministrationMenu as $item)
-            @php
-            $url = $item['route']
-            ? route($item['route'])
-            : '#';
+        @if ($visibleMainMenu->isNotEmpty())
+            <p class="mb-2 px-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-400">
+                Menu
+            </p>
 
-            $active = $item['route']
-            && request()->routeIs(
-            $item['route'],
-            str_replace('.index', '.*', $item['route'])
-            );
-            @endphp
+            <div class="space-y-1">
+                @foreach ($visibleMainMenu as $item)
+                    @php
+                        $active = $isRouteActive(
+                            $item['route']
+                        );
+                    @endphp
 
-            <a
-                href="{{ $url }}"
-                class="tupad-nav-item {{ $active ? 'tupad-nav-item-active' : '' }}"
-                :class="sidebarCollapsed ? 'justify-center px-0' : ''">
-                <svg
-                    class="size-5 shrink-0"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                    stroke-width="1.8">
-                    <circle cx="12" cy="12" r="3" />
+                    <a
+                        href="{{ route($item['route']) }}"
+                        x-on:click="mobileSidebarOpen = false"
+                        class="tupad-nav-item {{ $active ? 'tupad-nav-item-active' : '' }}"
+                    >
+                        @if ($item['icon'] === 'dashboard')
+                            <svg
+                                class="size-5 shrink-0"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke="currentColor"
+                                stroke-width="1.8"
+                            >
+                                <rect
+                                    x="3"
+                                    y="3"
+                                    width="7"
+                                    height="7"
+                                    rx="1.5"
+                                />
 
-                    <path
-                        d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-2.12 2.12-.06-.06a1.7 1.7 0 0 0-1.88-.34 1.7 1.7 0 0 0-1.03 1.56V20.3h-3v-.08a1.7 1.7 0 0 0-1.03-1.56 1.7 1.7 0 0 0-1.88.34l-.06.06-2.12-2.12.06-.06A1.7 1.7 0 0 0 7 15a1.7 1.7 0 0 0-1.56-1.03H5.3v-3h.14A1.7 1.7 0 0 0 7 9.94a1.7 1.7 0 0 0-.34-1.88L6.6 8l2.12-2.12.06.06A1.7 1.7 0 0 0 10.66 6a1.7 1.7 0 0 0 1.03-1.56V4.3h3v.14A1.7 1.7 0 0 0 15.72 6a1.7 1.7 0 0 0 1.88-.34l.06-.06 2.12 2.12-.06.06a1.7 1.7 0 0 0-.34 1.88 1.7 1.7 0 0 0 1.56 1.03h.14v3h-.14A1.7 1.7 0 0 0 19.4 15Z" />
-                </svg>
+                                <rect
+                                    x="14"
+                                    y="3"
+                                    width="7"
+                                    height="7"
+                                    rx="1.5"
+                                />
 
-                <span x-show="!sidebarCollapsed">
-                    {{ $item['label'] }}
-                </span>
-            </a>
-            @endforeach
-        </div>
+                                <rect
+                                    x="3"
+                                    y="14"
+                                    width="7"
+                                    height="7"
+                                    rx="1.5"
+                                />
+
+                                <rect
+                                    x="14"
+                                    y="14"
+                                    width="7"
+                                    height="7"
+                                    rx="1.5"
+                                />
+                            </svg>
+                        @endif
+
+                        <span>
+                            {{ $item['label'] }}
+                        </span>
+                    </a>
+                @endforeach
+            </div>
+        @endif
+
+
+        {{-- <------------------------------------------- Mobile administration menu ------------------------------/> --}}
+
+        @if ($visibleAdministrationMenu->isNotEmpty())
+            <div class="mt-8">
+                <p class="mb-2 px-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-400">
+                    Administration
+                </p>
+
+                <div class="space-y-1">
+                    @foreach ($visibleAdministrationMenu as $item)
+                        @php
+                            $active = $isRouteActive(
+                                $item['route']
+                            );
+                        @endphp
+
+                        <a
+                            href="{{ route($item['route']) }}"
+                            x-on:click="mobileSidebarOpen = false"
+                            class="tupad-nav-item {{ $active ? 'tupad-nav-item-active' : '' }}"
+                        >
+                            @if ($item['icon'] === 'users')
+                                <svg
+                                    class="size-5 shrink-0"
+                                    fill="none"
+                                    viewBox="0 0 24 24"
+                                    stroke="currentColor"
+                                    stroke-width="1.8"
+                                >
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2"
+                                    />
+
+                                    <circle
+                                        cx="9"
+                                        cy="7"
+                                        r="4"
+                                    />
+
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        d="M22 21v-2a4 4 0 00-3-3.87"
+                                    />
+
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        d="M16 3.13a4 4 0 010 7.75"
+                                    />
+                                </svg>
+                            @endif
+
+                            @if ($item['icon'] === 'office')
+                                <svg
+                                    class="size-5 shrink-0"
+                                    fill="none"
+                                    viewBox="0 0 24 24"
+                                    stroke="currentColor"
+                                    stroke-width="1.8"
+                                >
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        d="M4 21V5a2 2 0 012-2h8a2 2 0 012 2v16"
+                                    />
+
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        d="M16 9h2a2 2 0 012 2v10"
+                                    />
+
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        d="M8 7h4M8 11h4M8 15h4"
+                                    />
+
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        d="M2 21h20"
+                                    />
+                                </svg>
+                            @endif
+
+                            @if ($item['icon'] === 'geography')
+                                <svg
+                                    class="size-5 shrink-0"
+                                    fill="none"
+                                    viewBox="0 0 24 24"
+                                    stroke="currentColor"
+                                    stroke-width="1.8"
+                                >
+                                    <circle
+                                        cx="12"
+                                        cy="12"
+                                        r="9"
+                                    />
+
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        d="M3 12h18"
+                                    />
+
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        d="M12 3a15 15 0 010 18"
+                                    />
+
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        d="M12 3a15 15 0 000 18"
+                                    />
+                                </svg>
+                            @endif
+
+                            <span>
+                                {{ $item['label'] }}
+                            </span>
+                        </a>
+                    @endforeach
+                </div>
+            </div>
         @endif
     </nav>
+
+
+    {{-- <------------------------------------------- Mobile sidebar user footer ------------------------------/> --}}
+
+    <div class="shrink-0 border-t border-slate-100 p-4">
+        <div class="flex items-center gap-3">
+            <div class="flex size-10 shrink-0 items-center justify-center rounded-full bg-government-100 text-xs font-semibold uppercase text-government-800">
+                {{ mb_substr(
+                    $user?->first_name
+                        ?: $user?->username
+                        ?: 'U',
+                    0,
+                    1
+                ) }}
+            </div>
+
+            <div class="min-w-0">
+                <p class="truncate text-sm font-medium text-slate-800">
+                    {{ $user?->full_name ?: $user?->username }}
+                </p>
+
+                <p class="mt-0.5 truncate text-xs text-slate-400">
+                    {{ $user?->role?->name ?? 'User' }}
+                </p>
+            </div>
+        </div>
+    </div>
 </aside>

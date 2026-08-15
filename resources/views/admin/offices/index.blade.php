@@ -18,25 +18,16 @@
             </p>
         </div>
 
+        @if (auth()->user()?->hasPermission('offices.manage'))
         <a
             href="{{ route('admin.offices.create') }}"
             class="tupad-button-primary">
             Add Office
         </a>
+        @endif
     </div>
 
-
-    @if (session('success'))
-    <div class="mb-5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
-        {{ session('success') }}
-    </div>
-    @endif
-
-    @if (session('error'))
-    <div class="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-        {{ session('error') }}
-    </div>
-    @endif
+    <x-flash-messages />
 
 
     <form
@@ -182,13 +173,9 @@
                         <td
                             colspan="6"
                             class="px-6 py-16 text-center">
-                            <p class="text-sm font-medium text-slate-700">
-                                No offices found.
-                            </p>
-
-                            <p class="mt-1 text-sm text-slate-400">
-                                Adjust the filters or create an office.
-                            </p>
+                            <x-empty-state
+                                title="No offices found."
+                                description="Adjust the filters or create an office." />
                         </td>
                     </tr>
                     @endforelse
