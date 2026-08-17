@@ -13,7 +13,7 @@
             'permission' => 'dashboard.view',
             'icon' => 'dashboard',
         ],
-    ];
+    ]; 
 
 
     /* <------------------------------------------- Administration navigation ------------------------------/> */
