@@ -26,7 +26,7 @@
             'icon' => 'users',
         ],
         [
-            'label' => 'Office Management',
+            'label' => 'Office Management',    
             'route' => 'admin.offices.index',
             'permission' => 'offices.view',
             'icon' => 'office',
