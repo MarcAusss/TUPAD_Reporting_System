@@ -31,7 +31,7 @@
             'permission' => 'offices.view',
             'icon' => 'office',
         ],
-        [
+        [   
             'label' => 'Geographic Management',
             'route' => 'admin.geography.index',
             'permission' => 'geography.view',
